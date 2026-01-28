@@ -1,5 +1,7 @@
+
 // From this example: peripherals/ledc/ledc_basic  
 //https://github.com/espressif/esp-idf/tree/v5.5.1/examples/peripherals/ledc/ledc_basic
+//Activity 1
 
 #include <stdio.h>
 #include "driver/ledc.h"
@@ -11,13 +13,9 @@
 #define LEDC_OUTPUT_IO          (5) // Define the output GPIO
 #define LEDC_CHANNEL            LEDC_CHANNEL_0
 #define LEDC_DUTY_RES           LEDC_TIMER_13_BIT // Set duty resolution to 13 bits
-#define LEDC_DUTY_MIN           (307) // Set duty to 3.75%. (2 ** 13) * 3.75% = 307 (0.75ms)
-#define LEDC_DUTY_MAX           (532) // Set duty to 6.5%. (2 ** 13) * 6.5%% = 532 (1.3ms)
-#define LEDC_FREQUENCY          (50) // Frequency in Hertz. Set frequency at 50 Hz (20ms period)
-
-void delay_ms(int t) {
-    vTaskDelay(t /portTICK_PERIOD_MS);
-}
+#define LEDC_DUTY_MIN           (307) // Set duty to 3.75%. (2 ** 13) * 3.75% = 307.2
+#define LEDC_DUTY_MAX           (921) // Set duty to 11.25%. (2 ** 13) * 11.25% = 921.6
+#define LEDC_FREQUENCY          (50) // Frequency in Hertz. Set frequency at 50 Hz
 
 static void example_ledc_init(void)
 {
@@ -44,6 +42,10 @@ static void example_ledc_init(void)
     ESP_ERROR_CHECK(ledc_channel_config(&ledc_channel));
 }
 
+void delay_ms(int t) {
+    vTaskDelay(t /portTICK_PERIOD_MS);
+}
+
 void app_main(void)
 {
 // Set the LEDC peripheral configuration
@@ -53,20 +55,21 @@ void app_main(void)
     // Update duty to apply the new value
     ESP_ERROR_CHECK(ledc_update_duty(LEDC_MODE, LEDC_CHANNEL));
 
-//Now sweep from 0 to 67 degrees and back
+    //Now sweep from 0 to 180 degrees and back
  while(1) {
 
     // Set duty cycle
-    ledc_set_duty(LEDC_MODE, LEDC_CHANNEL, LEDC_DUTY_MIN);
+    ESP_ERROR_CHECK(ledc_set_duty(LEDC_MODE, LEDC_CHANNEL, LEDC_DUTY_MIN));
     // Update duty to apply the new value
-    ledc_update_duty(LEDC_MODE, LEDC_CHANNEL);
-    vTaskDelay(500 /portTICK_PERIOD_MS);    
+    ESP_ERROR_CHECK(ledc_update_duty(LEDC_MODE, LEDC_CHANNEL));
+    delay_ms(500);
+    
  
     // Set duty cycle
-    ledc_set_duty(LEDC_MODE, LEDC_CHANNEL, LEDC_DUTY_MAX);
+    ESP_ERROR_CHECK(ledc_set_duty(LEDC_MODE, LEDC_CHANNEL, LEDC_DUTY_MAX));
     // Update duty to apply the new value
-    ledc_update_duty(LEDC_MODE, LEDC_CHANNEL);
-    vTaskDelay(500 /portTICK_PERIOD_MS);
+    ESP_ERROR_CHECK(ledc_update_duty(LEDC_MODE, LEDC_CHANNEL));
+    delay_ms(500);
     
  }
 
